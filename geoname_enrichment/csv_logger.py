@@ -7,7 +7,10 @@ MESSAGE_TYPES = {
   'CONFIG_ERROR': 'script_configuration_error',
   'MULTIPLE_API_RESULTS': 'multiple_api_results',
   'EMPTY_API_RESPONSE': 'no_api_response',
+  'CONNECTION_ERROR': 'connection_error',
   'INVALID_VALUE': 'invalid_value',
+  'INPUT_ERROR': 'input_error',
+  'GENERAL_ERROR': 'script_error'
 }
 
 class CSVFileHandler(logging.Handler):

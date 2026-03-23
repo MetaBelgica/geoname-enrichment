@@ -7,6 +7,7 @@ import os
 import json
 import logging
 import requests
+import sys
 #import enchant
 #import hashlib
 import csv
@@ -103,8 +104,10 @@ def main(inputFilename, configFilename, idColumn, placenameColumn, countrynameCo
       logger.debug(f'request: {requestURL}')
       try:
         if verificationCertNeeded:
+          logger.debug(f'Request with certification file {verificationCertFilename}')
           response = requests.get(requestURL, verify=verificationCertFilename)
         else:
+          logger.debug(f'Request without certification file')
           response = requests.get(requestURL)
         response.raise_for_status()
 
@@ -141,9 +144,18 @@ def main(inputFilename, configFilename, idColumn, placenameColumn, countrynameCo
       except requests.exceptions.HTTPError as e:
         logger.error(f'Nothing found for the provided placename ({rowID}): {placename} ({countryName})', extra={'identifier': rowID, 'message_type': csv_logger.MESSAGE_TYPES['EMPTY_API_RESPONSE']})
         nothingFoundCounter += 1
-      except Exception as e:
-        logger.error(f'API error ({rowID}): ' + str(e), extra={'identifier': rowID})
+      except requests.exceptions.SSLError as e:
+        logger.error(f'Connection error ({rowID}): Could not connect via SSL, check certificate or server settings. ' + repr(e), extra={'identifier': rowID, 'message_type': csv_logger.MESSAGE_TYPES['CONNECTION_ERROR']})
         errorCounter += 1
+        sys.exit(1)
+      except KeyError as e:
+        logger.error(f'Input error ({rowID}): Could not access the field "{str(e)}" ' + repr(e), extra={'identifier': rowID, 'message_type': csv_logger.MESSAGE_TYPES['INPUT_ERROR']})
+        errorCounter += 1
+        sys.exit(1)
+      except Exception as e:
+        logger.error(f'General error ({rowID}): ' + repr(e) + ' ' + str(e), extra={'identifier': rowID, 'message_type': csv_logger.MESSAGE_TYPES['GENERAL_ERROR']})
+        errorCounter += 1
+        sys.exit(1)
 
 
 
