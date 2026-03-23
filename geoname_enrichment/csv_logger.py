@@ -15,7 +15,7 @@ MESSAGE_TYPES = {
 
 class CSVFileHandler(logging.Handler):
     def __init__(self, filename, logLevel, delimiter=",", filemode='w', writeHeader=True):
-        logging.Handler.__init__(self)
+        super().__init__()
         
         # Set up the CSV file and writer
         self.filename = filename
@@ -24,6 +24,7 @@ class CSVFileHandler(logging.Handler):
         self.delimiter = delimiter
         self.logLevel = logLevel
         self.writeHeader = writeHeader
+        self.setLevel(logLevel)
         self._open_file()
 
     def _open_file(self):

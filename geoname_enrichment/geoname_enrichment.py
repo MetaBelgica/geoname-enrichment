@@ -179,15 +179,20 @@ def getGeonameOutput(geonameJson, config):
 # -----------------------------------------------------------------------------
 def setupLogging(logLevel, logFile):
 
+  # get the numeric value of the log value, use INFO if nothing found
+  # e.g. DEBUG is 10, but IDoNotExist will be 40 (INFO)
+  numericLogLevel = getattr(logging, logLevel.upper(), logging.INFO)
+  logger = logging.getLogger(LOGGER_NAME)
+  logger.setLevel(numericLogLevel)
+  logger.handlers.clear()
+
   if logFile:
-    logger = logging.getLogger(LOGGER_NAME)
     # Debug: Print current handlers
-    csvHandler = CSVFileHandler(logFile, logLevel=logLevel, delimiter=',', filemode='w')
+    csvHandler = CSVFileHandler(logFile, logLevel=numericLogLevel, delimiter=',', filemode='w')
     logger.addHandler(csvHandler)
   else:
     logFormat = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    logging.basicConfig(level=logLevel, format=logFormat)
-    logger = logging.getLogger(LOGGER_NAME)
+    logging.basicConfig(level=numericLogLevel, format=logFormat)
 
 
 
