@@ -32,7 +32,7 @@ def main(inputFilename, configFilename, idColumn, placenameColumn, countrynameCo
     config = json.load(configFile)  
 
   # load environment variables from .env file
-  load_dotenv()
+  load_dotenv(os.path.join(os.getcwd(), '.env'))
 
   verificationCertFilename = os.getenv('API_ROOT_CERTIFICATE')
   verificationCertNeeded = True if verificationCertFilename else False
